@@ -258,6 +258,18 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .fig-strip.wide-strip{grid-auto-columns:minmax(300px,1fr)}
 .fig-card.wide-card img{aspect-ratio:16/10;object-fit:contain;background:#fff}
 .fig-card.fit img{object-fit:contain;object-position:center;background:#fff}
+.tel-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:34px;align-items:start}
+.tel-video{margin:0}
+.tel-video video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:#000;display:block}
+.tel-video figcaption{font-size:13px;color:var(--mute);margin-top:8px}
+.tel-label{font-size:13px;color:var(--dim);margin:24px 0 8px;letter-spacing:.02em}
+.tel-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tel-table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.tel-table th{text-align:left;font-weight:600;color:var(--text);background:rgba(37,132,216,.12);padding:10px 14px;border-bottom:1px solid var(--line)}
+.tel-table td{padding:10px 14px;color:var(--dim);border-bottom:1px solid var(--line)}
+.tel-table tr:last-child td{border-bottom:0}
+.tel-table code{color:var(--cyan)}
+@media(max-width:860px){.tel-grid{grid-template-columns:1fr}.tel-video{max-width:300px;margin:0 auto}}
 .leoni-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
 .leoni-gallery figure{margin:0}
 .leoni-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -413,7 +425,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section id="projects" aria-labelledby="pj-title">
   <div class="wrap">
     <div class="head"><div><div class="kicker rv">Projects</div><h2 id="pj-title" class="rv" style="--i:1">More of my work</h2></div>
-      <p class="intro rv" style="--i:2;margin:0;max-width:46ch">From an automotive plant to a research lab and the sea: hardware I built, code I wrote and controllers I designed.</p></div>
+      <p class="intro rv" style="--i:2;margin:0;max-width:46ch">From an automotive plant to a research lab, a CAN bus and the sea: hardware I built, code I wrote and controllers I designed.</p></div>
 
     <div class="projects">
       <article class="proj wide rv">
@@ -527,6 +539,51 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       </article>
 
       <article class="proj wide rv">
+        <div class="tel-grid">
+          <div>
+            <div class="meta"><b>Lab project (TP5), automotive networks</b><span>École Polytechnique de Sousse</span><span>Dec 2026</span><span>with Wassim Farhat, Louay Bouatay and Khalifa Boujneh</span></div>
+            <h3>Vehicle telematics over CAN bus</h3>
+            <p>A 3-node CAN network that mimics the ECUs of a vehicle. Two sensor nodes put engine and safety data on the bus, and a gateway node decodes the frames and streams them over Wi-Fi to a mobile dashboard built on Blynk.</p>
+            <ul class="list">
+              <li><b>Sensor node, ID 0x101:</b> ESP32, MCP2515, DHT11 and HC-SR04, for a simulated coolant temperature, humidity and obstacle distance.</li>
+              <li><b>Sensor node, ID 0x100:</b> ESP32, MCP2515, a gas sensor and a potentiometer, for the exhaust gas level and a simulated vehicle speed.</li>
+              <li><b>Gateway node:</b> ESP32 and MCP2515 as receiver. It decodes both frames, writes the values to Blynk virtual pins V0 to V9 and flags a node as offline after 3 s without a frame.</li>
+              <li><b>The bus:</b> a twisted pair at 500 kbps (MCP2515 with an 8 MHz crystal); each sensor node sends one 7-byte frame every 500 ms.</li>
+            </ul>
+          </div>
+          <figure class="tel-video"><video src="assets/can-telematics.mp4" poster="assets/can-telematics-poster.jpg" muted loop playsinline autoplay controls preload="metadata" aria-label="Demo of the CAN bus telematics bench: three ESP32 nodes and the live mobile dashboard"></video><figcaption>34 s demo: the bench and the live dashboard.</figcaption></figure>
+        </div>
+        <div>
+          <p class="tel-label">Frame format: 7 bytes, big-endian, values sent as scaled integers</p>
+          <div class="tel-table-wrap"><table class="tel-table">
+            <thead><tr><th>ID</th><th>Byte 0</th><th>Bytes 1–2</th><th>Bytes 3–4</th><th>Bytes 5–6</th></tr></thead>
+            <tbody>
+              <tr><td><code>0x101</code></td><td>node number</td><td>temperature ×10</td><td>humidity ×10</td><td>distance (cm)</td></tr>
+              <tr><td><code>0x100</code></td><td>node number</td><td>raw gas ADC</td><td>gas % ×10</td><td>potentiometer % ×10</td></tr>
+            </tbody>
+          </table></div>
+          <div class="cols2">
+            <ul class="list">
+              <li>Designed the CAN frame layout: scaling values to integers, packing them into bytes and decoding them on the gateway.</li>
+              <li>Wired and configured the MCP2515 controllers over SPI on the ESP32s, with bus termination.</li>
+            </ul>
+            <ul class="list">
+              <li>Wrote the firmware for the sender and gateway nodes in C/C++ (Arduino IDE, mcp_can), with ADC readings averaged over 16 samples and invalid values handled.</li>
+              <li>Bridged the field bus to an IoT cloud dashboard: CAN frames in, live gauges and charts on the phone out.</li>
+            </ul>
+          </div>
+          <div class="kpis">
+            <div><b>3 nodes</b><span>two sensor ECUs and one gateway on a single twisted-pair bus</span></div>
+            <div><b>500 kbps</b><span>CAN 2.0A, one 7-byte frame per node every 500 ms</span></div>
+            <div><b>10 values</b><span>streamed to Blynk virtual pins V0 to V9, with node status</span></div>
+            <div><b>25.4 °C</b><span>example live reading, with 32 % humidity, 176 cm and a 30.9 % gas level</span></div>
+          </div>
+          <div class="tags"><span class="tag">CAN 2.0A</span><span class="tag">ESP32</span><span class="tag">MCP2515 (SPI)</span><span class="tag">C/C++</span><span class="tag">Arduino IDE</span><span class="tag">Blynk IoT</span><span class="tag">DHT11</span><span class="tag">HC-SR04</span><span class="tag">Gas sensor</span><span class="tag">Cirkit Designer</span></div>
+        </div>
+        <div class="fig-strip-wrap"><p class="strip-label">From our lab report — select one to enlarge</p><div class="fig-strip"><button class="fig-card fit" type="button" data-full="assets/can-fig-schematic.jpg" aria-label="Enlarge: System architecture: 3 ECUs on one CAN bus"><img src="assets/can-fig-schematic.jpg" alt="System architecture: 3 ECUs on one CAN bus" loading="lazy"><span>System architecture: 3 ECUs on one CAN bus</span></button><button class="fig-card fit" type="button" data-full="assets/can-fig-bench.jpg" aria-label="Enlarge: Test bench: three ESP32 nodes linked by a twisted-pair CAN bus"><img src="assets/can-fig-bench.jpg" alt="Test bench: three ESP32 nodes linked by a twisted-pair CAN bus" loading="lazy"><span>Test bench: three ESP32 nodes linked by a twisted-pair CAN bus</span></button><button class="fig-card fit" type="button" data-full="assets/can-fig-gas-node.jpg" aria-label="Enlarge: Sensor node: gas sensor and potentiometer (ID 0x100)"><img src="assets/can-fig-gas-node.jpg" alt="Sensor node: gas sensor and potentiometer (ID 0x100)" loading="lazy"><span>Sensor node: gas sensor and potentiometer (ID 0x100)</span></button><button class="fig-card fit" type="button" data-full="assets/can-fig-dash-1.jpg" aria-label="Enlarge: Live mobile dashboard: speed and exhaust gas gauges"><img src="assets/can-fig-dash-1.jpg" alt="Live mobile dashboard: speed and exhaust gas gauges" loading="lazy"><span>Live mobile dashboard: speed and exhaust gas gauges</span></button><button class="fig-card fit" type="button" data-full="assets/can-fig-dash-2.jpg" aria-label="Enlarge: Live mobile dashboard: temperature, humidity, distance and gas"><img src="assets/can-fig-dash-2.jpg" alt="Live mobile dashboard: temperature, humidity, distance and gas" loading="lazy"><span>Live mobile dashboard: temperature, humidity, distance and gas</span></button></div></div>
+      </article>
+
+      <article class="proj wide rv">
         <div>
           <div class="meta"><b>Semester project and paper</b><span>École Polytechnique de Sousse</span><span>with Wassim Bergaoui</span><span>supervised by Mr. Hichem Kessraoui</span></div>
           <h3>Hybrid Marine Platform: wave and tidal energy on one axis</h3>
@@ -617,7 +674,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <div class="sk rv" style="--i:2"><h3><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg>Embedded &amp; IoT</h3><div class="tags"><span class="tag">ESP32</span><span class="tag">Arduino</span><span class="tag">Raspberry Pi</span><span class="tag">C/C++</span><span class="tag">Python</span><span class="tag">RFID</span><span class="tag">MQTT</span><span class="tag">Docker</span><span class="tag">Firebase</span></div></div>
       <div class="sk rv" style="--i:0"><h3><svg viewBox="0 0 24 24"><path d="M12 13v8M9 21h6M12 11l-1-8M13 12l7 4M11 12l-7 4"/><circle cx="12" cy="11" r="1.5"/></svg>Energy</h3><div class="tags"><span class="tag">Clean energy</span><span class="tag">Distributed generation</span><span class="tag">Wave and tidal energy</span><span class="tag">PCB design</span><span class="tag">Prototyping</span></div></div>
       <div class="sk rv" style="--i:1"><h3><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg>Electrical installations</h3><div class="tags"><span class="tag">Lighting and socket layouts</span><span class="tag">Power balance</span><span class="tag">Cable sizing</span><span class="tag">LV distribution panels</span></div></div>
-      <div class="sk rv" style="--i:2"><h3><svg viewBox="0 0 24 24"><path d="M14 4l6 6-10 10H4v-6z"/><path d="M12 6l6 6"/></svg>Tools &amp; methods</h3><div class="tags"><span class="tag">ROS 2</span><span class="tag">Gazebo</span><span class="tag">Linux (Ubuntu)</span><span class="tag">VS Code</span><span class="tag">GitHub</span><span class="tag">LaTeX</span><span class="tag">Technical writing</span><span class="tag">Predictive maintenance</span><span class="tag">Data analysis</span></div></div>
+      <div class="sk rv" style="--i:2"><h3><svg viewBox="0 0 24 24"><path d="M14 4l6 6-10 10H4v-6z"/><path d="M12 6l6 6"/></svg>Tools &amp; methods</h3><div class="tags"><span class="tag">CAN bus</span><span class="tag">ROS 2</span><span class="tag">Gazebo</span><span class="tag">Linux (Ubuntu)</span><span class="tag">VS Code</span><span class="tag">GitHub</span><span class="tag">LaTeX</span><span class="tag">Technical writing</span><span class="tag">Predictive maintenance</span><span class="tag">Data analysis</span></div></div>
     </div>
 
     <div class="head" style="margin:96px 0 46px"><div><div class="kicker rv">Education</div><h2 class="rv" style="--i:1">Where I study</h2></div></div>
